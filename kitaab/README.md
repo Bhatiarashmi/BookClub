@@ -2,8 +2,7 @@
 
 A book club app for a group of friends: a monthly letter (book, host,
 date/time/place), a shared book pile with a random draw and host rotation,
-RSVPs, genre and date votes, what everyone is bringing, private notes, library
-links, and add-to-calendar buttons.
+RSVPs, genre and date votes, what everyone is bringing, private notes, and add-to-calendar buttons.
 
 Styled like a cream paper letter with serif type, with automatic light/dark
 mode.

@@ -5,7 +5,6 @@ export interface Member {
   id: string;
   name: string;
   joined: number | null;
-  library: string;
 }
 
 export interface Book {

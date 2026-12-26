@@ -35,20 +35,12 @@ export function saveMember(input: {
   id: string;
   name: string;
   joined: number;
-  library?: string;
 }): Promise<unknown> {
   return request("/member", { method: "POST", body: JSON.stringify(input) });
 }
 
 export function deleteMember(id: string): Promise<unknown> {
   return request("/member", { method: "DELETE", body: JSON.stringify({ id }) });
-}
-
-export function saveLibrary(input: {
-  id: string;
-  library: string;
-}): Promise<unknown> {
-  return request("/library", { method: "POST", body: JSON.stringify(input) });
 }
 
 export function addBook(input: {

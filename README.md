@@ -6,8 +6,7 @@ Home of the **Kitaab** book club app.
 
 A book club app for a group of friends: a monthly letter (book, host,
 date/time/place), a shared book pile with a random draw and host rotation,
-RSVPs, genre and date votes, what everyone is bringing, private notes, library
-links, and add-to-calendar buttons.
+RSVPs, genre and date votes, what everyone is bringing, private notes, and add-to-calendar buttons.
 
 Built with **Next.js + React** on **Cloudflare Pages + D1**.
 

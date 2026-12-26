@@ -10,7 +10,6 @@ import {
   drawBook as apiDrawBook,
   getState,
   saveDish as apiSaveDish,
-  saveLibrary as apiSaveLibrary,
   saveMember as apiSaveMember,
   saveRsvp as apiSaveRsvp,
   saveVote as apiSaveVote,
@@ -32,7 +31,7 @@ import DishCard from "@/components/DishCard";
 import PollBlock from "@/components/PollBlock";
 import BookPile from "@/components/BookPile";
 import NotesCard from "@/components/NotesCard";
-import LibraryCard from "@/components/LibraryCard";
+import ResetCard from "@/components/ResetCard";
 
 export default function Home() {
   const uid = useMemo(() => getUid(), []);
@@ -97,17 +96,12 @@ export default function Home() {
     if (!n) return;
     saveName(n);
     try {
-      await apiSaveMember({ id: uid, name: n, joined: Date.now(), library: "" });
+      await apiSaveMember({ id: uid, name: n, joined: Date.now() });
     } catch (e) {
       console.error(e);
       alert("Couldn’t save your name. Please try again.");
     }
     setName(n);
-  }
-
-  async function setLib(value: string) {
-    const v = value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-    await guard(() => apiSaveLibrary({ id: uid, library: v }));
   }
 
   async function vote(kind: VoteKind, choice: string) {
@@ -179,13 +173,6 @@ export default function Home() {
   if (!ready || loading) return <Loading />;
   if (!name) return <Masthead><JoinCard onJoin={join} /></Masthead>;
 
-  const me: Member =
-    members.find((m) => m.id === uid) ?? {
-      id: uid,
-      name,
-      joined: Date.now(),
-      library: "",
-    };
   const month = months.find((m) => m.id === mkey);
 
   return (
@@ -200,7 +187,6 @@ export default function Home() {
         members={members}
         rsvps={rsvps}
         uid={uid}
-        me={me}
         onDraw={drawBook}
         onRsvp={rsvp}
       />
@@ -232,7 +218,7 @@ export default function Home() {
         note={{ id: mkey, uid, text: getNote(mkey), at: Date.now() }}
         onSave={saveNote}
       />
-      <LibraryCard me={me} onSave={setLib} onReset={resetProfile} />
+      <ResetCard onReset={resetProfile} />
       <p className="note" style={{ textAlign: "center" }}>
         {members.length} in the club: {members.map((m) => m.name).join(", ")}
       </p>

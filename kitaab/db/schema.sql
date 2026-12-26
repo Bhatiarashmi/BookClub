@@ -4,8 +4,7 @@
 CREATE TABLE IF NOT EXISTS members (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  joined INTEGER,
-  library TEXT DEFAULT ''
+  joined INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS books (

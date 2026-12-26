@@ -1,14 +1,14 @@
 export async function onRequestPost(context: any) {
   const db = context.env.DB;
-  const { id, name, joined, library } = await context.request.json();
+  const { id, name, joined } = await context.request.json();
   if (!id || !name) {
     return Response.json({ error: "id and name required" }, { status: 400 });
   }
   await db
     .prepare(
-      "INSERT OR REPLACE INTO members (id, name, joined, library) VALUES (?, ?, ?, ?)"
+      "INSERT OR REPLACE INTO members (id, name, joined) VALUES (?, ?, ?)"
     )
-    .bind(id, name, joined ?? null, library ?? "")
+    .bind(id, name, joined ?? null)
     .run();
   return Response.json({ ok: true });
 }

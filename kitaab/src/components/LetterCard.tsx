@@ -8,7 +8,6 @@ export default function LetterCard({
   members,
   rsvps,
   uid,
-  me,
   onDraw,
   onRsvp,
 }: {
@@ -16,7 +15,6 @@ export default function LetterCard({
   members: Member[];
   rsvps: Rsvp[];
   uid: string;
-  me: Member;
   onDraw: () => void;
   onRsvp: (status: RsvpStatus) => Promise<void>;
 }) {
@@ -44,7 +42,6 @@ export default function LetterCard({
     .map((r) => nameOf(r.uid, members));
   const mine = rsvps.find((r) => r.month === month.id && r.uid === uid);
   const q = encodeURIComponent(`${month.title ?? ""} ${month.author ?? ""}`);
-  const lib = me.library;
 
   return (
     <div className="card letter">
@@ -99,17 +96,6 @@ export default function LetterCard({
         >
           WorldCat
         </a>
-        {lib ? (
-          <a
-            href={`https://${lib}.overdrive.com/search?query=${q}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            My library
-          </a>
-        ) : (
-          <span className="tag">Add your library below for a direct link</span>
-        )}
       </div>
     </div>
   );
