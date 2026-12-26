@@ -15,6 +15,7 @@ import PollBlock from "@/components/PollBlock";
 import BookPile from "@/components/BookPile";
 import NotesCard from "@/components/NotesCard";
 import LibraryCard from "@/components/LibraryCard";
+import DemoApp from "@/components/DemoApp";
 
 export default function Home() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -237,7 +238,7 @@ export default function Home() {
     await supabase.auth.signOut();
   }
 
-  if (!configured || !supabase) return <SetupNeeded />;
+  if (!configured || !supabase) return <DemoApp />;
   if (loading) return <Loading />;
   if (!user) return <Masthead><SignInCard onSignIn={signIn} /></Masthead>;
   if (!me) return <Masthead><JoinCard onJoin={join} /></Masthead>;
@@ -329,30 +330,4 @@ function Loading() {
   );
 }
 
-function SetupNeeded() {
-  return (
-    <>
-      <div className="masthead">
-        <h1>Kitaab</h1>
-        <p>a book club, delivered</p>
-      </div>
-      <div className="card">
-        <h2>Almost there</h2>
-        <p className="sub">
-          This app stores books, votes, and notes in Supabase. Add the two
-          environment variables and redeploy:
-        </p>
-        <dl>
-          <dt>NEXT_PUBLIC_SUPABASE_URL</dt>
-          <dd>https://your-project.supabase.co</dd>
-          <dt>NEXT_PUBLIC_SUPABASE_ANON_KEY</dt>
-          <dd>your anon key</dd>
-        </dl>
-        <p className="note">
-          See the README for step-by-step setup, including the SQL to run in the
-          Supabase editor.
-        </p>
-      </div>
-    </>
-  );
-}
+
