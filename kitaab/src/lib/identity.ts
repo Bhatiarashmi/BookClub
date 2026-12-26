@@ -22,6 +22,27 @@ export function getUid(): string {
   }
 }
 
+export function adoptIdentityFromUrl(): void {
+  try {
+    const hash = window.location.hash;
+    if (!hash) return;
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const id = params.get("id");
+    const name = params.get("name");
+    if (id && name) {
+      localStorage.setItem(UID_KEY, id);
+      localStorage.setItem(NAME_KEY, name);
+    }
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search
+    );
+  } catch {
+    // ignore
+  }
+}
+
 export function getName(): string {
   try {
     return localStorage.getItem(NAME_KEY) || "";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { DATES, TOPICS } from "@/lib/constants";
 import { label, monthKey } from "@/lib/utils";
@@ -16,6 +16,7 @@ import {
   saveWhen as apiSaveWhen,
 } from "@/lib/api";
 import {
+  adoptIdentityFromUrl,
   getName,
   getNote,
   getUid,
@@ -32,9 +33,10 @@ import PollBlock from "@/components/PollBlock";
 import BookPile from "@/components/BookPile";
 import NotesCard from "@/components/NotesCard";
 import ResetCard from "@/components/ResetCard";
+import CopyLinkCard from "@/components/CopyLinkCard";
 
 export default function Home() {
-  const uid = useMemo(() => getUid(), []);
+  const [uid, setUid] = useState("");
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -64,6 +66,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    adoptIdentityFromUrl();
+    setUid(getUid());
     setName(getName());
     setReady(true);
   }, []);
@@ -219,6 +223,7 @@ export default function Home() {
         onSave={saveNote}
       />
       <ResetCard onReset={resetProfile} />
+      <CopyLinkCard uid={uid} name={name} />
       <p className="note" style={{ textAlign: "center" }}>
         {members.length} in the club: {members.map((m) => m.name).join(", ")}
       </p>
