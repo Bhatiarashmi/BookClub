@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitaab</title>
+<meta name="claude:search" content="Kitaab is a shared book club app for a group of friends. Each month it shows a letter with the book, the host, and the food theme. Members can vote on topics and dates, say they can’t make it, add books to a shared pile, and keep private reading notes. Styled like a cream paper letter with serif type.">
+<style>
+:root{--bg:#f4ede0;--paper:#fbf7ee;--ink:#2d2620;--soft:#7a6c5c;--line:#d9cdb8;--accent:#8c3b2e;--accent-ink:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1814;--paper:#2a231d;--ink:#efe6d6;--soft:#b3a48f;--line:#443a30;--accent:#d27b68;--accent-ink:#1d1814;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1814;--paper:#2a231d;--ink:#efe6d6;--soft:#b3a48f;--line:#443a30;--accent:#d27b68;--accent-ink:#1d1814;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-weight:normal;margin:0}
+.masthead{text-align:center;padding:18px 0 8px}
+.masthead h1{font-size:30px;letter-spacing:.02em}
+.masthead p{color:var(--soft);font-style:italic;margin:4px 0 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:22px 20px;margin:18px 0;box-shadow:0 1px 0 var(--line)}
+.letter{border-top:4px double var(--accent)}
+.date{color:var(--soft);font-style:italic;font-size:14px}
+.big{font-size:26px;margin:8px 0 2px}
+.by{color:var(--soft);margin-bottom:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}
+dt{color:var(--soft);font-style:italic}dd{margin:0}
+h2{font-size:19px;margin-bottom:8px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 10px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.on{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:0}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
+ul{list-style:none;padding:0;margin:8px 0}
+li{padding:6px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:10px}
+.tag{font-size:13px;color:var(--soft)}
+a{color:var(--accent)}
+.links a{margin-right:14px}
+.empty{color:var(--soft);font-style:italic}
+.note{font-size:13px;color:var(--soft);margin-top:6px}
+a.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:8px 14px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="masthead"><h1>Kitaab</h1><p>a book club, delivered</p></div>
+  <div id="app"><p class="empty" style="text-align:center">Opening the mailbox…</p></div>
+</main>
+<script>
+(function(){
+var TOPICS=["Mystery","Thriller","Literary fiction","Historical fiction","Fantasy","Sci-fi","Horror","Romance","Young adult","Classic","Translated fiction","Short stories","Memoir","Biography","Essays","Philosophy","Poetry","Graphic novel","Science","Nonfiction deep dive","Self-growth","Humor","Art, design & architecture"];
+var DATES=["First Saturday","Second Saturday","Third Saturday","Last Sunday"];
+var S={me:null,members:[],books:[],months:[],rsvps:[],votes:[],dishes:[],notes:[],ready:{}};
+var db,uid,app=document.getElementById("app"),timer=null;
+var now=new Date(),KEY=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+function label(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleString("en-US",{month:"long",year:"numeric"})}
+function h(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){if(k==="class")e.className=attrs[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k])}
+ [].concat(kids==null?[]:kids).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function nameOf(id){var m=S.members.find(function(x){return x.id===id});return m&&m.name?m.name:"A friend"}
+function guard(p){return Promise.resolve(p).catch(function(e){console.error(e);alert("That didn’t save. You may need edit access to this page.")})}
+function listen(coll,key,sort){db.collection(coll).onSnapshot(function(s){S[key]=s.docs.map(function(d){var v=d.data();return Object.assign({id:d.id},v)});if(sort)S[key].sort(sort);S.ready[key]=1;schedule()},function(e){console.error(e);S.ready[key]=1;schedule()})}
+function schedule(){if(timer)return;timer=setTimeout(function(){timer=null;render()},60)}
+function myMember(){return S.members.find(function(m){return m.id===uid})||{}}
+function mine(list,field){return list.find(function(x){return x.month===KEY&&x.uid===uid})}
+function tally(list,opts){var t={};opts.forEach(function(o){t[o]=0});list.filter(function(v){return v.month===KEY}).forEach(function(v){sel(v).forEach(function(c){if(t[c]!=null)t[c]++})});return t}
+function sel(v){return v.choices||(v.choice?[v.choice]:[])}
+
+function drawBook(){
+  var used={};S.months.forEach(function(m){if(m.bookId)used[m.bookId]=1});
+  var pool=S.books.filter(function(b){return !used[b.id]});
+  if(!pool.length){alert("The book pile is empty. Add a few books first.");return}
+  var book=pool[Math.floor(Math.random()*pool.length)];
+  var order=S.members.slice().sort(function(a,b){return (a.joined||0)-(b.joined||0)});
+  var host=order.length?order[S.months.length%order.length].id:uid;
+  var tv=tally(S.votes.filter(function(v){return v.kind==="topic"}),TOPICS);
+  guard(db.doc("months/"+KEY).set({title:book.title,author:book.author||"",bookId:book.id,host:host,drawnAt:Date.now()}));
+}
+function setName(n){n=n.trim();if(!n)return;guard(db.doc("members/"+uid).set({name:n,joined:myMember().joined||Date.now(),library:myMember().library||""}))}
+function setLib(v){v=v.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");guard(db.doc("members/"+uid).update({library:v}))}
+function vote(kind,choice){var cur=S.votes.find(function(v){return v.month===KEY&&v.uid===uid&&v.kind===kind}),ref=db.doc("votes/"+KEY+"_"+kind+"_"+uid);
+ if(kind==="topic"){var c=cur?sel(cur):[],next=c.indexOf(choice)>=0?c.filter(function(x){return x!==choice}):c.concat(choice);guard(ref.set({month:KEY,uid:uid,kind:kind,choices:next}))}
+ else guard(ref.set({month:KEY,uid:uid,kind:kind,choice:choice}))}
+function rsvp(st){guard(db.doc("rsvps/"+KEY+"_"+uid).set({month:KEY,uid:uid,status:st}))}
+function addBook(t,a){t=t.trim();if(!t)return;guard(db.collection("books").add({title:t,author:a.trim(),by:uid,at:Date.now()}))}
+
+function pollBlock(kind,title,opts){
+  var t=tally(S.votes.filter(function(v){return v.kind===kind}),opts),my=S.votes.find(function(v){return v.month===KEY&&v.uid===uid&&v.kind===kind});
+  return h("div",{class:"card"},[h("h2",{},title),h("div",{class:"chips"},opts.map(function(o){return h("button",{class:my&&sel(my).indexOf(o)>=0?"on":"",onclick:function(){vote(kind,o)}},o+(t[o]?"  ·  "+t[o]:""))}))]);
+}
+function pad(n){return String(n).padStart(2,"0")}
+function stamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00"}
+function span(w){var s=new Date(w),e=new Date(s.getTime()+7200000);return [stamp(s),stamp(e)]}
+function fmtWhen(w){return new Date(w).toLocaleString("en-US",{weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function gcal(m){var s=span(m.when);return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Kitaab: "+m.title)+"&dates="+s[0]+"/"+s[1]+"&details="+encodeURIComponent("Host: "+nameOf(m.host))+"&location="+encodeURIComponent(m.place||"")}
+function esc(t){return String(t||"").replace(/[\\;,]/g,"\\$&").replace(/\n/g,"\\n")}
+async function saveIcs(m){var s=span(m.when),dl=await claude.use("downloads");if(!dl){alert("Downloads aren’t available here. Use the Google Calendar button instead.");return}
+ var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Kitaab//EN","BEGIN:VEVENT","UID:kitaab-"+KEY+"@kitaab","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART:"+s[0],"DTEND:"+s[1],"SUMMARY:"+esc("Kitaab: "+m.title),"LOCATION:"+esc(m.place),"DESCRIPTION:"+esc("Host: "+nameOf(m.host)),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+ try{await dl.save({filename:"kitaab-"+KEY+".ics",data:ics})}catch(e){console.error(e)}}
+function whenCard(m){
+ var kids=[h("h2",{},"Date, time & place")];
+ if(m.when){kids.push(h("p",{class:"sub"},fmtWhen(m.when)+(m.place?" · "+m.place:"")),h("div",{class:"chips"},[h("a",{class:"btn",href:gcal(m),target:"_blank",rel:"noopener"},"Add to Google Calendar"),h("button",{class:"ghost",onclick:function(){saveIcs(m)}},"Download for Apple / Outlook")]))}
+ else kids.push(h("p",{class:"sub"},"Not confirmed yet. "+nameOf(m.host)+" will set it once the date vote settles."));
+ if(m.host===uid){var w=h("input",{type:"datetime-local",value:m.when||""}),pl=h("input",{placeholder:"Place (e.g. Rashmi’s apartment)",value:m.place||""});
+  kids.push(h("p",{class:"note"},"You’re hosting. Confirm the details for everyone:"),h("div",{class:"row"},[w,pl]),h("button",{onclick:function(){if(!w.value){alert("Pick a date and time first.");return}guard(db.doc("months/"+KEY).update({when:w.value,place:pl.value.trim()}))}},"Confirm for everyone"))}
+ return h("div",{class:"card"},kids)}
+function dishCard(){var mine=S.dishes.find(function(d){return d.month===KEY&&d.uid===uid}),inp=h("input",{placeholder:"e.g. mango lassi, chana masala",value:mine?mine.text||"":"",maxlength:"80"}),list=S.dishes.filter(function(d){return d.month===KEY&&d.text}).map(function(d){return h("li",{},[h("span",{},d.text),h("span",{class:"tag"},nameOf(d.uid))])});
+ return h("div",{class:"card"},[h("h2",{},"What we’re bringing"),h("p",{class:"sub"},"Type in what you’re planning to bring so we don’t all show up with the same thing."),h("ul",{},list.length?list:[h("li",{class:"empty"},"Nothing yet")]),h("div",{class:"row"},[inp,h("button",{onclick:function(){guard(db.doc("dishes/"+KEY+"_"+uid).set({month:KEY,uid:uid,text:inp.value.trim()}))}},"Save")])])}
+function render(){
+  var f=document.activeElement;if(f&&(f.tagName==="TEXTAREA"||f.tagName==="INPUT")&&app.contains(f))return;
+  if(!S.ready.members||!S.ready.months||!S.ready.books){return}
+  var me=myMember(),out=[];
+  if(!me.name){
+    var inp=h("input",{placeholder:"Your first name",maxlength:"30"});
+    out.push(h("div",{class:"card"},[h("h2",{},"Who’s reading?"),h("p",{class:"sub"},"Your name shows on votes and RSVPs so your friends know it’s you."),h("div",{class:"row"},[inp,h("button",{onclick:function(){setName(inp.value)}},"Join")])]));
+    app.replaceChildren.apply(app,out);return;
+  }
+  var m=S.months.find(function(x){return x.id===KEY});
+  if(m){
+    var going=S.rsvps.filter(function(r){return r.month===KEY&&r.status==="in"}).map(function(r){return nameOf(r.uid)});
+    var out_=S.rsvps.filter(function(r){return r.month===KEY&&r.status==="out"}).map(function(r){return nameOf(r.uid)});
+    var my=S.rsvps.find(function(r){return r.month===KEY&&r.uid===uid});
+    var q=encodeURIComponent(m.title+" "+(m.author||"")),lib=me.library;
+    out.push(h("div",{class:"card letter"},[
+      h("div",{class:"date"},"Dearest readers, "+label(KEY)),
+      h("div",{class:"big"},m.title),h("div",{class:"by"},m.author?"by "+m.author:""),
+      h("dl",{},[h("dt",{},"Host"),h("dd",{},nameOf(m.host)),h("dt",{},"When"),h("dd",{},m.when?fmtWhen(m.when)+(m.place?" · "+m.place:""):"To be decided"),h("dt",{},"Coming"),h("dd",{},going.length?going.join(", "):"No replies yet"),out_.length?h("dt",{},"Can’t make it"):"",out_.length?h("dd",{},out_.join(", ")):""]),
+      h("div",{class:"chips"},[h("button",{class:my&&my.status==="in"?"on":"",onclick:function(){rsvp("in")}},"I’ll be there"),h("button",{class:"ghost"+(my&&my.status==="out"?" on":""),onclick:function(){rsvp("out")}},"I can’t make it")]),
+      h("p",{class:"note"},"Where to find it:"),
+      h("div",{class:"links"},[h("a",{href:"https://bookshop.org/search?keywords="+q,target:"_blank",rel:"noopener"},"Bookshop"),h("a",{href:"https://www.worldcat.org/search?q="+q,target:"_blank",rel:"noopener"},"WorldCat"),lib?h("a",{href:"https://"+lib+".overdrive.com/search?query="+q,target:"_blank",rel:"noopener"},"My library"):h("span",{class:"tag"},"Add your library below for a direct link")])
+    ]));
+  }else{
+    out.push(h("div",{class:"card letter"},[h("div",{class:"date"},label(KEY)),h("h2",{},"This month’s letter hasn’t been sent"),h("p",{class:"sub"},"Draw a book at random from the pile. It also picks the next host in rotation."),h("button",{onclick:drawBook},"Draw this month’s book")]));
+  }
+  if(m){out.push(whenCard(m));out.push(dishCard())}
+  out.push(pollBlock("topic","Vote: what do you want to read more of? (pick as many as you like)",TOPICS));
+  out.push(pollBlock("date","Vote: when should we meet?",DATES));
+  // book pile
+  var t=h("input",{placeholder:"Title"}),a=h("input",{placeholder:"Author (optional)"});
+  var used={};S.months.forEach(function(x){if(x.bookId)used[x.bookId]=1});
+  out.push(h("div",{class:"card"},[h("h2",{},"The book pile"),h("p",{class:"sub"},"Anyone can add. The monthly draw picks from books not yet read."),
+    h("ul",{},S.books.length?S.books.map(function(b){return h("li",{},[h("span",{},b.title+(b.author?" · "+b.author:"")),h("span",{class:"tag"},used[b.id]?"read":"in the pile")])}):[h("li",{class:"empty"},"Nothing here yet")]),
+    h("div",{class:"row"},[t,a]),h("button",{onclick:function(){addBook(t.value,a.value)}},"Add to the pile")]));
+  // notes
+  var nid=m?m.id:KEY,mine_=S.notes.find(function(n){return n.id===nid}),ta=h("textarea",{placeholder:"Thoughts, questions, favorite lines… only you can see this."});
+  ta.value=mine_?mine_.text||"":"";
+  var st=h("span",{class:"tag"},"");
+  ta.addEventListener("input",function(){st.textContent="Saving…";clearTimeout(ta._t);ta._t=setTimeout(function(){db.doc("data/users/"+uid+"/notes/"+nid).set({text:ta.value,at:Date.now()}).then(function(){st.textContent="Saved"}).catch(function(){st.textContent="Couldn’t save"})},700)});
+  out.push(h("div",{class:"card"},[h("h2",{},"Your private notes"),h("p",{class:"sub"},m?"For "+m.title:"For "+label(KEY)),ta,st]));
+  // library
+  var li=h("input",{placeholder:"e.g. sfpl",value:me.library||""});
+  out.push(h("div",{class:"card"},[h("h2",{},"Your library"),h("p",{class:"sub"},"Enter your library’s OverDrive/Libby name, the part before .overdrive.com in its web address. Each friend sets their own."),h("div",{class:"row"},[li,h("button",{onclick:function(){setLib(li.value)}},"Save")])]));
+  var rb=h("button",{class:"ghost"},"Reset my profile"),armed=false;
+  rb.addEventListener("click",function(){if(!armed){armed=true;rb.textContent="Tap again to confirm";setTimeout(function(){armed=false;rb.textContent="Reset my profile"},4000);return}guard(db.doc("members/"+uid).delete())});
+  out.push(h("div",{class:"card"},[h("h2",{},"Reset my profile"),h("p",{class:"sub"},"Clears your name and library so you can enter them again. Your votes, RSVPs, and notes stay."),rb]));
+  out.push(h("p",{class:"note",style:"text-align:center"},S.members.length+" in the club: "+S.members.map(function(x){return x.name}).join(", ")));
+  app.replaceChildren.apply(app,out);
+}
+async function start(){
+  var user=await claude.use("user");db=await claude.use("db");
+  if(!db||!user){app.replaceChildren(h("p",{class:"empty"},"Sign in to claude.ai to open the club."));return}
+  uid=await user.id();
+  listen("members","members");listen("books","books",function(a,b){return (a.at||0)-(b.at||0)});listen("months","months");listen("rsvps","rsvps");listen("votes","votes");listen("dishes","dishes");
+  db.collection("data/users/"+uid+"/notes").onSnapshot(function(s){S.notes=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});schedule()},function(){});
+  setTimeout(function(){if(!S.ready.members){S.ready.members=S.ready.months=S.ready.books=1;render()}},10000);
+}
+start().catch(function(e){console.error(e);app.replaceChildren(h("p",{class:"empty"},"Couldn’t open the club right now."))});
+})();
+</script>
+</body>
+</html>

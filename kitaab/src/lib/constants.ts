@@ -1,0 +1,32 @@
+export const TOPICS = [
+  "Mystery",
+  "Thriller",
+  "Literary fiction",
+  "Historical fiction",
+  "Fantasy",
+  "Sci-fi",
+  "Horror",
+  "Romance",
+  "Young adult",
+  "Classic",
+  "Translated fiction",
+  "Short stories",
+  "Memoir",
+  "Biography",
+  "Essays",
+  "Philosophy",
+  "Poetry",
+  "Graphic novel",
+  "Science",
+  "Nonfiction deep dive",
+  "Self-growth",
+  "Humor",
+  "Art, design & architecture",
+];
+
+export const DATES = [
+  "First Saturday",
+  "Second Saturday",
+  "Third Saturday",
+  "Last Sunday",
+];
