@@ -9,5 +9,8 @@ date/time/place), a shared book pile with a random draw and host rotation,
 RSVPs, genre and date votes, what everyone is bringing, private notes, library
 links, and add-to-calendar buttons.
 
-Built with **Next.js + React** and **Supabase** (database + email-link login).
-See [`kitaab/README.md`](kitaab/README.md) for setup and deployment.
+Built with **Next.js + React** on **Cloudflare Pages + D1**.
+
+**Live:** https://kitaab-a5z.pages.dev/
+
+See [`kitaab/README.md`](kitaab/README.md) for details and deployment.

@@ -1,0 +1,8 @@
+name = "kitaab"
+pages_build_output_dir = "out"
+compatibility_date = "2025-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kitaab-db"
+database_id = "3fbed459-5686-414c-ac25-5e1b11b81bcf"

@@ -24,6 +24,10 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# cloudflare
+.wrangler/
+.dev.vars
+
 # vercel
 .vercel
 
