@@ -1,0 +1,13 @@
+name = "kitaab-cron"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+account_id = "70fa1ce5bd4de1c5d6b5b83f5731ada6"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kitaab-db"
+database_id = "3fbed459-5686-414c-ac25-5e1b11b81bcf"
+
+# Run at 08:00 UTC on the 2nd of every month (= midnight US Pacific).
+[triggers]
+crons = ["0 8 2 * *"]
